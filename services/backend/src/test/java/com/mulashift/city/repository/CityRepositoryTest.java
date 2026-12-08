@@ -31,6 +31,14 @@ class CityRepositoryTest {
     }
 
     @Test
+    void includesTheSeededDemoServiceCity() {
+        var city = cityRepository.findByNameAndState("Mathura", "Uttar Pradesh");
+
+        assertThat(city).isPresent();
+        assertThat(city.get().isActive()).isTrue();
+    }
+
+    @Test
     void savesAndFindsCityByNameAndState() {
         String name = unique("City");
         cityRepository.saveAndFlush(new City(name, "Test State"));
