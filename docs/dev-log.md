@@ -223,3 +223,31 @@ Every entry starts with its date (`## YYYY-MM-DD: title`), the day the work actu
 **Next**
 - Day 12: the `user` module (registration with a hashed password and a unique email), the base for vendors and leads.
 - Then the `vendor` module and the allocation scoring engine.
+
+## 2026-12-08: Runnable Spring Boot starter slice
+
+**Done**
+- Integrated the existing `user` registration module into the launchable application flow. Customer/vendor registration uses the backend's password hashing and returns a profile without the password hash.
+- Added a responsive HTML/CSS/JavaScript frontend under Spring Boot static resources. The city list, vehicle catalog, vehicle estimate and registration forms call the real API endpoints.
+- Added `services/backend/Dockerfile` and a backend service to Docker Compose. The backend reads container service names from environment properties while retaining localhost defaults for direct development runs.
+- Added a Postman collection for health, city, vehicle matching and registration endpoints.
+- Added local launch and troubleshooting documentation; updated the README, project status and this interview note.
+
+**Verification**
+- `./mvnw clean package -DskipTests` passed using Java 21.
+- 28 database-independent backend unit tests passed.
+- `node --check` passed for the UI script; the Postman collection passed JSON parsing; `docker compose config --quiet` passed.
+- The executable JAR contains `index.html`, `styles.css` and `app.js` in Spring Boot's static resource path.
+- Full Docker launch and database-backed integration tests could not be verified because Docker Desktop was not running (TS-022).
+
+**Blocked**
+- A full test run needs PostgreSQL; see TS-022.
+- Docker runtime build/launch still needs to be verified with Docker Desktop running.
+
+**Learned**
+- A same-origin UI served by Spring Boot avoids local CORS configuration and makes a one-URL demo possible.
+- Keep estimates explicitly separate from bookings when the booking workflow does not exist yet.
+
+**Next**
+- Start the complete Compose stack, verify the browser flow and run the Postman collection.
+- Continue with the lead-creation and allocation vertical slice only after its API contract and tests are defined.

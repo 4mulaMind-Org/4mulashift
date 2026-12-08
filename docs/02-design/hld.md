@@ -150,14 +150,14 @@ sequenceDiagram
 
 | Layer | Choice | Reason |
 |---|---|---|
-| Language and framework | Java 21, Spring Boot 3 | Strength of the developer, mature transactions |
+| Language and framework | Java 21, Spring Boot 4.1.2 | Strength of the developer, mature transactions |
 | Database | PostgreSQL 16 | ACID, row-level locking |
 | Cache and keys | Redis 7 | Fast idempotency keys with TTL |
 | Migrations | Flyway | Versioned schema in the repo |
 | Tests | JUnit 5, Testcontainers | Real PostgreSQL and Redis in tests, proves locking |
 | API testing | Postman | Collection stored in the repo |
-| Frontend | Thymeleaf or HTML, CSS, JS | Enough for MVP; backend is the product |
-| Packaging | Docker, Docker Compose | One command to run app, Postgres, Redis |
+| Frontend | HTML, CSS, JavaScript served by Spring Boot | Small MVP UI shares the API origin |
+| Packaging | Docker, Docker Compose | One command to run the app, Postgres and Redis |
 | CI | GitHub Actions | Build and test on every push |
 
 ## 9. Deployment view (MVP)

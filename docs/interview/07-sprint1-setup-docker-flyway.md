@@ -318,3 +318,28 @@ Entry template:
 **Self-check:** 1) Why are the vehicle types sorted in memory rather than relying on database order? 2) Why is the over-capacity response 422 and not 400? 3) What caused TS-016, and what two habits prevent it?
 
 **Proof:** `./mvnw clean test`: `Tests run: 24, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, Java 21.0.13. `curl`: `GET /api/v1/vehicle-types` returned MINI, TEMPO, TRUCK in order; `POST /api/v1/vehicle-matches` with 180 cft and 900 kg returned TEMPO; with 40 cft and 600 kg returned TEMPO; with 900 cft and 1000 kg returned `422` with code `LOAD_EXCEEDS_CAPACITY`; with 0 cft returned `400` with code `VALIDATION_ERROR` and the detail `volumeCft: must be greater than 0`. `verify-structure.sh` ended with `RESULT: all checks passed.`
+
+### Day 12 (2026-12-08): User registration and launchable UI slice
+
+**30-second explanation:** "I connected the existing registration capability to a small usable frontend without changing the modular-monolith design. The browser UI is served by Spring Boot, calls the real city and vehicle APIs, supports customer/vendor registration, and explains that a vehicle estimate is not a booking. Docker Compose now includes the app as well as Postgres and Redis, and Postman has a collection for the APIs that actually exist."
+
+**What I did:**
+
+- Integrated the customer/vendor registration module into the starter UI. Password hashing remains in the service layer, and the API response excludes the password hash.
+- Added the city list, vehicle capacity list and vehicle match form as static frontend resources served by Spring Boot.
+- Added request/validation feedback, a backend health indicator and an explicit note that estimates are not saved bookings.
+- Added a backend Dockerfile, Compose service configuration, a Postman collection and local troubleshooting instructions.
+
+**Why (decision):**
+
+- Kept a modular monolith, consistent with ADR-0002; separate microservices would add deployment and networking work before there are independent service boundaries.
+- Served the UI and API from one Spring Boot origin to keep the Docker demo simple and avoid CORS configuration.
+- Kept the UI honest about incomplete workflows: there is no lead-creation, login, allocation, booking or payment API yet.
+
+**Problems encountered:** TS-021 (Maven defaulted to Java 17 while classes target Java 21) and TS-022 (Postgres was unavailable during integration tests).
+
+**Sample interview question:** Q: Why not build a complete booking screen now? A: A frontend must not claim a transaction exists when the backend has no booking endpoint. I built a vertical slice over the working APIs and left future flows clearly marked until their domain logic and transaction guarantees exist.
+
+**Self-check:** 1) Which API endpoints does the UI call? 2) Why is the selected city not submitted with the vehicle estimate? 3) What has to be protected before the admin-city endpoint is exposed publicly?
+
+**Proof:** Java 21 `./mvnw clean package -DskipTests` succeeded; 28 database-independent tests passed; the UI script and Postman JSON validated; Compose syntax passed; the executable JAR contains all three UI assets. Docker runtime launch and Postgres-backed integration tests remain unverified until Docker Desktop is started.

@@ -1,5 +1,7 @@
 # Project Status: 4mulaShift
 
+> Archived status snapshot. For the current progress and launch instructions, see [PROJECT_STATUS.md](PROJECT_STATUS.md) and [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md).
+
 > Baseline as of 2026-11-15. See "Status updates" at the bottom for later changes; the newest update wins.
 
 **Last updated:** 2026-11-15

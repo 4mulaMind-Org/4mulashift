@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ee">
+    <meta name="description" content="A practical starting point for a more reliable move.">
+    <title>4mulaShift | Move with more clarity</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="4mulaShift home">
+        <span class="brand-mark">4</span><span>mula<span class="brand-highlight">Shift</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#estimate">Vehicle estimate</a>
+        <a href="#account">Create account</a>
+      </nav>
+      <a class="button button-small button-outline" href="#estimate">Plan a move <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero wrap" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-mark"></span>A calmer way to move</p>
+          <h1>Moving forward,<br><em>without the chaos.</em></h1>
+          <p class="hero-summary">Start with a clear vehicle estimate and a simple account. Thoughtful logistics, built on reliable systems.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#estimate">Get my vehicle estimate <span aria-hidden="true">→</span></a>
+            <a class="link-arrow" href="#how-it-works">See how it works</a>
+          </div>
+          <div class="hero-note">
+            <span class="note-check" aria-hidden="true">✓</span>
+            <p><strong>Built around your move</strong><br>Clear steps. No surprise promises.</p>
+          </div>
+        </div>
+        <div class="hero-art" role="img" aria-label="Illustration of moving boxes and a plant">
+          <div class="art-sun"></div>
+          <div class="art-ring ring-one"></div>
+          <div class="art-ring ring-two"></div>
+          <div class="art-route"><i></i><i></i><i></i></div>
+          <div class="art-card art-card-top"><span class="art-icon icon-location">+</span><span><b>Your next chapter</b><small>One step at a time</small></span></div>
+          <div class="boxes">
+            <div class="box box-one"></div><div class="box box-two"></div><div class="box box-three"></div>
+            <div class="plant"><i></i><i></i><i></i><b></b></div>
+          </div>
+          <div class="art-card art-card-bottom"><span class="art-icon icon-check">✓</span><span><b>Plan with confidence</b><small>Start with a smart estimate</small></span></div>
+          <p class="art-caption">A little more clarity<br>for the road ahead.</p>
+        </div>
+      </section>
+
+      <section class="principles" aria-label="Platform principles">
+        <div class="wrap principles-inner">
+          <span><i>01</i>Fair by design</span>
+          <span><i>02</i>Reliable at the core</span>
+          <span><i>03</i>Built for real moves</span>
+          <span class="api-status"><b id="api-indicator" class="status-dot"></b><span id="api-status">Checking API</span></span>
+        </div>
+      </section>
+
+      <section class="section wrap" id="how-it-works">
+        <div class="section-heading">
+          <div><p class="eyebrow">A good place to begin</p><h2>Make your first move<br><em>with the right details.</em></h2></div>
+          <p>We’re building the essentials first: useful tools that work, backed by a system you can trust.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-index">01</span><span class="feature-icon icon-pin" aria-hidden="true">⌖</span>
+            <h3>Know your service area</h3><p>See the cities currently configured in the platform.</p>
+            <div class="feature-footer" id="city-summary" aria-live="polite">Loading cities…</div>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">02</span><span class="feature-icon icon-vehicle" aria-hidden="true">▧</span>
+            <h3>Estimate the right vehicle</h3><p>Match your cargo volume and weight to a suitable vehicle type.</p>
+            <a class="feature-link" href="#estimate">Try the estimator <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card feature-card-dark">
+            <span class="feature-index">03</span><span class="feature-icon icon-account" aria-hidden="true">↗</span>
+            <h3>Start with an account</h3><p>Create a customer or vendor account. Protected profiles come later.</p>
+            <a class="feature-link" href="#account">Get started <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="workbench section-divider" id="estimate">
+        <div class="wrap workbench-inner">
+          <div class="workbench-copy">
+            <p class="eyebrow">The moving toolkit</p><h2>A better fit<br><em>starts here.</em></h2>
+            <p class="section-copy">Share a rough cargo estimate and the matching engine will suggest the smallest vehicle that fits both volume and weight.</p>
+            <div class="capacity">
+              <div class="capacity-heading"><span>Available vehicle types</span><span>Capacity</span></div>
+              <div id="vehicle-types" class="capacity-list" aria-live="polite"><p class="subtle">Loading vehicle types…</p></div>
+            </div>
+            <p class="assumption">Capacity figures are from the development database and need real-world verification before launch.</p>
+          </div>
+          <div class="form-card">
+            <div class="card-title"><div><p class="step-label">QUICK ESTIMATE</p><h3>What are you moving?</h3></div><span class="spark" aria-hidden="true">✳</span></div>
+            <form id="estimate-form" class="form-stack">
+              <label for="city">Destination city <span class="optional">(optional)</span></label>
+              <select id="city" name="city"><option value="">Choose a configured city</option></select>
+              <small class="field-note">For planning only; this estimate does not save a move.</small>
+              <div class="field-row">
+                <div><label for="volume">Cargo volume</label><div class="unit-input"><input id="volume" name="volume" type="number" min="1" step="1" placeholder="e.g. 180" required><span>CFT</span></div></div>
+                <div><label for="weight">Approx. weight</label><div class="unit-input"><input id="weight" name="weight" type="number" min="1" step="1" placeholder="e.g. 900" required><span>KG</span></div></div>
+              </div>
+              <button class="button button-primary button-full" type="submit"><span class="button-label">Find my vehicle</span><span aria-hidden="true">→</span></button>
+            </form>
+            <div id="estimate-result" class="feedback" aria-live="polite" hidden></div>
+            <p class="form-disclaimer">A vehicle-fit estimate is not a booking or confirmed availability.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="account-section section-divider" id="account">
+        <div class="wrap account-inner">
+          <div class="account-copy">
+            <p class="eyebrow">Your journey, your pace</p><h2>Let’s get the<br><em>basics in place.</em></h2>
+            <p class="section-copy">Create a customer account to get started, or register as a vendor. Sign-in and protected profiles are not implemented yet.</p>
+            <div class="security-note"><span aria-hidden="true">✓</span><p><strong>Thoughtful by default</strong><small>Passwords are hashed by the backend before storage.</small></p></div>
+          </div>
+          <div class="form-card registration-card">
+            <div class="card-title"><div><p class="step-label">CREATE ACCOUNT</p><h3>A fresh start begins here.</h3></div></div>
+            <form id="registration-form" class="form-stack">
+              <div><label for="name">Full name</label><input id="name" name="name" type="text" maxlength="150" autocomplete="name" placeholder="Your name" required></div>
+              <div class="field-row">
+                <div><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="255" autocomplete="email" placeholder="you@example.com" required></div>
+                <div><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" pattern="^\+?[0-9]{10,15}$" title="Enter 10 to 15 digits, optionally starting with +" autocomplete="tel" placeholder="+919876543210" required></div>
+              </div>
+              <div class="field-row">
+                <div><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters" required></div>
+                <div><label for="role">I’m joining as</label><select id="role" name="role"><option value="CUSTOMER">Customer</option><option value="VENDOR">Vendor</option></select></div>
+              </div>
+              <button class="button button-dark button-full" type="submit"><span class="button-label">Create my account</span><span aria-hidden="true">→</span></button>
+            </form>
+            <div id="registration-result" class="feedback" aria-live="polite" hidden></div>
+            <p class="form-disclaimer">Use test data only. Registration does not enable sign-in yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="roadmap wrap">
+        <div><p class="eyebrow">Built with care, one layer at a time</p><h2>Reliable systems.<br><em>Room to grow.</em></h2></div>
+        <div class="roadmap-list">
+          <div class="roadmap-item is-ready"><i>01</i><span><b>City discovery</b><small>Available now</small></span></div>
+          <div class="roadmap-item is-ready"><i>02</i><span><b>Vehicle matching</b><small>Available now</small></span></div>
+          <div class="roadmap-item is-ready"><i>03</i><span><b>Account registration</b><small>Available now</small></span></div>
+          <div class="roadmap-item"><i>04</i><span><b>Move requests</b><small>Planned next</small></span></div>
+          <div class="roadmap-item"><i>05</i><span><b>Allocation &amp; booking</b><small>Planned next</small></span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <a class="brand" href="#home"><span class="brand-mark">4</span><span>mula<span class="brand-highlight">Shift</span></span></a>
+      <p>Built for the journey ahead. <span>© 2026 4mulaShift</span></p>
+      <a href="#home">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

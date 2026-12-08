@@ -13,6 +13,7 @@ The project focuses on solving structural problems in relocation workflows—unf
 ## Table of Contents
 
 - [Overview](#overview)
+- [Run locally](#run-locally)
 - [The Problem](#the-problem)
 - [Our Approach](#our-approach)
 - [Core Engineering Principles](#core-engineering-principles)
@@ -28,6 +29,49 @@ The project focuses on solving structural problems in relocation workflows—unf
 - [Future Scope](#future-scope)
 - [Contributing](#contributing)
 - [License](#license)
+
+---
+
+## Run locally
+
+The application is a Java 21 / Spring Boot modular monolith. Its HTML/CSS/JavaScript frontend is served by Spring Boot and uses the real REST API. Docker Compose runs the backend, PostgreSQL and Redis together.
+
+### Prerequisites
+
+- Docker Desktop with Docker Compose
+- Java 21 and Maven only when running the backend outside Docker
+
+### Start the stack
+
+1. If `.env` does not already exist, create it from the example. Keep `.env` private and never overwrite an existing file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. From the repository root, build and start the full application:
+
+   ```bash
+   docker compose up --build -d
+   docker compose ps
+   ```
+
+3. Open the frontend at `http://localhost:8080`. Check the backend at `http://localhost:8080/actuator/health`.
+
+The container build packages the static frontend into the Spring Boot application. No Node installation is needed to run the Dockerized app.
+
+For backend development without a backend container, start only the dependencies with `docker compose up -d postgres redis`, set `JAVA_HOME` to JDK 21, and run `./mvnw spring-boot:run` from `services/backend`. The frontend remains available from Spring Boot at port 8080.
+
+### What works in this starter
+
+- Browse active cities configured in the database.
+- Match a requested cargo volume and weight to a supported vehicle type.
+- Register a customer or vendor account; passwords are hashed by the backend.
+- See API availability and readable validation/business errors in the UI.
+
+This is deliberately an early, honest slice of the product. Move request submission, vendor allocation, sign-in, bookings and payments are **not implemented yet**; the UI labels estimates as estimates and does not claim to save a move. See [local development and troubleshooting](docs/LOCAL_DEVELOPMENT.md) for API details and recovery steps.
+
+Stop containers from the repository root with `docker compose down`. This keeps database volumes. Do not use `docker compose down -v` unless you intentionally want to delete local database data.
 
 ---
 
@@ -306,7 +350,8 @@ flowchart TD
 | Technology | Role |
 |---|---|
 | Java 21 | Core backend language |
-| Spring Boot 3 | Application framework |
+| Spring Boot 4.1.2 | Application framework |
+| HTML, CSS, JavaScript | Frontend served by Spring Boot |
 | PostgreSQL 16 | Transactional relational database |
 | Redis 7 | Idempotency, caching, and coordination |
 | Flyway | Database schema versioning |
@@ -438,8 +483,11 @@ The architecture, proposed capabilities, and roadmap describe the intended direc
 
 | Area | Status |
 |---|---|
-| Core architecture | In development |
-| Relocation lead engine | Planned / evolving |
+| Core architecture | Modular monolith in development |
+| City discovery | Implemented API and UI |
+| Vehicle matching | Implemented API and UI |
+| Customer/vendor registration | Implemented API and UI |
+| Relocation lead engine | Database schema exists; workflow API not implemented |
 | Fair allocation engine | Planned / evolving |
 | Booking safety | Planned / evolving |
 | Idempotency | Planned / evolving |

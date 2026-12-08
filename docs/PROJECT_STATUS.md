@@ -1,8 +1,8 @@
 # Project Status: 4mulaShift
 
-**Last updated:** 2026-11-15
+**Last updated:** 2026-12-08
 **Phase:** Phase 1 (MVP), Sprint 1 in progress
-**Current step:** Sprint 1, Day 6 (Flyway V3: leads and lead_allocations)
+**Current step:** Runnable starter slice: registration, frontend, Docker app service and Postman
 
 ## One-line summary
 
@@ -10,7 +10,7 @@ Relocation platform. MVP: moving leads in one city, fair allocation to top 3 ven
 
 ## Stack (in use)
 
-Java 21 target (runtime JDK on the machine is 27, to be switched), Spring Boot 4.1.2, Maven, PostgreSQL 16, Redis 7, Flyway, Docker Compose, Lombok, Actuator. Planned: JUnit 5 and Testcontainers, Postman, Spring Security (later).
+Java 21, Spring Boot 4.1.2, Maven, HTML/CSS/JavaScript served by Spring Boot, PostgreSQL 16, Redis 7, Flyway, Docker Compose, Lombok, Actuator and Postman. Login/security and Testcontainers remain future work.
 
 ## Repo
 
@@ -28,16 +28,22 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 | 2. PRD v0.1 | Done (launch city still to decide) |
 | 3. User stories (16) | Done |
 | 4. ER diagram, HLD, API spec, ADR 0001 to 0003 | Done (apply TS-005 index fix to `er-diagram.md`) |
-| Postman collection skeleton | Not started |
+| Postman collection | Local API smoke collection added |
 | Sprint 1 Day 1: Spring Boot project | Done |
 | Sprint 1 Day 2: Docker Compose (Postgres, Redis) | Done, both healthy |
 | Sprint 1 Day 3: connect app to Postgres and Redis | Done, health UP |
 | Sprint 1 Day 4: Flyway V1 (cities, users) | Done |
 | Sprint 1 Day 5: Flyway V2 (vehicle_types, vendors, vehicles) | Done, verified in startup log (schema version 2) |
-| Sprint 1 Day 6: Flyway V3 (leads, lead_allocations) | File ready, not yet applied |
-| Flyway V4 (bookings, payments), V5 (audit_logs) | Not started |
-| Entities and repositories | Not started |
-| Authentication (Spring Security, JWT) | Not started |
+| Sprint 1 Day 6: Flyway V3 (leads, lead_allocations) | Done and verified (schema version 3) |
+| Sprint 1 Day 7: Flyway V4 (bookings, payments) | Done and verified (schema version 4) |
+| Sprint 1 Day 8: Flyway V5 (audit_logs) | Done and verified (schema version 5) |
+| City and vehicle modules | Implemented with API and tests |
+| User registration module | Implemented with password hashing and tests |
+| HTML/CSS/JavaScript starter UI | Served by Spring Boot; connects to supported APIs |
+| Docker backend service | Added to Compose; full runtime verification pending |
+| Flyway V4 (bookings, payments), V5 (audit_logs) | Done and verified (schema versions 4 and 5) |
+| Entities and repositories | City, vehicle and user implemented; remaining modules pending |
+| Registration | Implemented; authentication (Spring Security, JWT) not started |
 | Allocation engine, booking with row lock, concurrency test | Not started |
 | Idempotency filter, payment | Not started |
 
@@ -55,13 +61,12 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 
 ## Open items
 
-- TS-011: switch the runtime JDK to 21.
-- TS-005: update the partial unique index in `er-diagram.md` (cover `PENDING_PAYMENT` and `CONFIRMED`) and use it in the bookings migration (V4).
-- Update `er-diagram.md` for the per-customer idempotency key and the new allocation indexes.
 - Confirm placeholder `max_kg` values in `vehicle_types`.
 - PRD section 11 open questions (fairness formula, accept window, fewer than 3 vendors, offer expiry, refunds, commission) and the launch city.
 - GitHub Projects board not created yet.
 - Design-phase dates in `dev-log.md` are approximate; check with `git log --date=short`.
+- Full Compose startup and database-backed test run are pending Docker Desktop availability (TS-022).
+- Login, move creation/allocation, booking/payment application workflows and authorization are not implemented.
 
 ## Known issues and tips
 
@@ -77,7 +82,8 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 - `docs/02-design/`: `er-diagram.md`, `hld.md`, `api-spec.md`
 - `docs/03-adr/`: ADR 0001 to 0003
 - `docs/interview/`: notes 00 to 07 (07 has daily entries)
-- `docs/dev-log.md`, `docs/troubleshooting-log.md`, `docs/PROJECT_STATUS.md`
+- `docs/dev-log.md`, `docs/troubleshooting-log.md`, `docs/LOCAL_DEVELOPMENT.md`, `docs/PROJECT_STATUS.md`
+- `postman/4mulaShift-local.postman_collection.json`
 
 ## Working agreement
 
@@ -127,3 +133,29 @@ Baseline above is as of 2026-11-15. Each update below lists only what changed. W
 
 **Next**
 - First Java code: the `City` entity and repository, verified by a test against the real database.
+
+### 2026-12-08: Runnable starter slice
+
+**Progress**
+- Completed the initial `user` module for customer/vendor registration. Passwords are BCrypt-hashed and responses exclude the password hash.
+- Added an HTML/CSS/JavaScript frontend served by Spring Boot. It uses the real city, vehicle-type, vehicle-match and registration APIs; it labels estimates as non-bookings.
+- Added a backend Dockerfile, a backend service in Compose and a Postman collection for implemented endpoints.
+- Added launch/troubleshooting instructions and updated the README, dev log and interview note.
+
+**Architecture**
+- Kept the documented modular monolith. PostgreSQL and Redis remain local Compose dependencies; no microservices were introduced.
+
+**Verification**
+- `./mvnw clean package -DskipTests` succeeded with Java 21.
+- 28 database-independent backend unit tests passed.
+- Frontend JavaScript syntax, Postman collection JSON, Compose syntax and inclusion of the static UI in the executable JAR were verified.
+- Docker configuration could not be fully exercised because Docker Desktop was not running. The Java 21 test run also needs PostgreSQL; see TS-021 and TS-022 in `docs/troubleshooting-log.md`.
+
+**Open items**
+- Start Docker Desktop, run `docker compose up --build -d`, and verify the UI/API at `http://localhost:8080`.
+- Rerun `./mvnw clean test` with PostgreSQL available.
+- Protect the currently open admin-city endpoint before any public deployment.
+- Confirm placeholder `max_kg` values and decide the remaining PRD questions.
+
+**Next**
+- Verify the full Compose launch and Postman smoke requests, then implement the lead creation/allocation workflow as the next vertical slice.

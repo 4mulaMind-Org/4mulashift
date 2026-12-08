@@ -170,3 +170,17 @@ Status: **Fixed**, **Open**, or **Ignored (harmless)**.
 - Mockito "self-attaching" and "dynamic agent loading" warnings: a notice that a future JDK will require Mockito to be added as an agent. Tests pass. To be handled when the JDK is upgraded.
 - Spring Data Redis "Could not safely identify store assignment for repository candidate" (INFO): with the JPA and Redis starters both present, Spring Data checks each repository. The log shows `Found 2 JPA repository interfaces`, so both repositories are correctly assigned to JPA. It can be silenced with `spring.data.redis.repositories.enabled=false` if wanted.
 - `FATAL: role "postgres" does not exist` in the Postgres log: a client connected with the default user name `postgres`. The database user is `mulashift`, so nothing needs fixing.
+
+## TS-021: Maven used Java 17 for Java 21 test classes
+- **Date:** 2026-12-08 | **Status:** Workaround verified
+- **Symptom:** `./mvnw test` reported that test classes have class-file version 65, while the active runtime only supports up to 61.
+- **Cause:** The shell's default `JAVA_HOME` pointed to Homebrew Java 17, even though Java 21 was installed and the project targets Java 21.
+- **Fix:** Set `JAVA_HOME` to the installed JDK 21 before running Maven, then run `./mvnw clean test` to remove stale classes.
+- **Lesson:** Check `./mvnw -version` as well as `java -version`; the Maven process must use the intended JDK.
+
+## TS-022: Database-backed tests could not connect
+- **Date:** 2026-12-08 | **Status:** Open (start local infrastructure)
+- **Symptom:** With Maven running on Java 21, Spring test contexts failed with `Connection to localhost:5432 refused`.
+- **Cause:** PostgreSQL was not accepting connections when the test suite ran.
+- **Fix:** Start Docker Desktop and run `docker compose up -d` from the repository root, confirm PostgreSQL is healthy with `docker compose ps`, and rerun the tests.
+- **Lesson:** Separate environment startup failures from code/test assertion failures. Start the same database configuration that the application uses before database integration tests.
