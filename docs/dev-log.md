@@ -267,3 +267,16 @@ Every entry starts with its date (`## YYYY-MM-DD: title`), the day the work actu
 
 **Next**
 - Implement the lead-creation and allocation vertical slice after defining its API contract and tests. The Postman collection is ready; its requests have not yet been executed through Postman.
+
+## 2026-12-08 (update): Sprint 1 planned — secure API access
+
+**Done**
+- Re-baselined the runnable foundation as completed work and wrote a company-style Sprint 1 plan focused on authentication and route authorization.
+- Kept lead creation/allocation, booking/payment and the frontend login screen out of this sprint to make its security increment achievable.
+
+**Decision**
+- Use a two-week timebox. With one developer and about 30 minutes available per workday, avoid inventing story points before establishing velocity.
+- Follow the existing Spring Security/JWT direction, and record the security decision in an ADR before implementation.
+
+**Next**
+- Refine the authentication route/role matrix, then implement the Sprint 1 backlog and verify it through tests and Postman.

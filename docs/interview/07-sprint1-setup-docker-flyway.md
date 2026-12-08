@@ -345,3 +345,5 @@ Entry template:
 **Self-check:** 1) Which API endpoints does the UI call? 2) Why is the selected city not submitted with the vehicle estimate? 3) What has to be protected before the admin-city endpoint is exposed publicly?
 
 **Proof:** Java 21 `./mvnw clean package -DskipTests` succeeded; 28 database-independent tests passed before Docker was available; the UI script and Postman JSON validated; Compose syntax passed; the executable JAR contains all three UI assets. The full Compose stack was then started and its health and representative API endpoints were checked. `./mvnw clean test` passed against PostgreSQL on Java 21 (38 tests, 0 failures, 0 errors). The Postman collection is prepared but has not yet been executed through Postman.
+
+**Sprint planning update (2026-12-08):** Re-baselined Sprint 1 around secure API access. The goal is to authenticate existing customer/vendor accounts, protect private/admin routes, and verify `401`/`403` behavior through tests and Postman. Lead creation/allocation and frontend login are deliberately deferred. The full backlog and Definition of Done are in `docs/sprints/sprint-01.md`.

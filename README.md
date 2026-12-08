@@ -425,8 +425,10 @@ This creates opportunities for:
 - [ ] Booking lifecycle
 - [ ] Concurrency protection
 - [ ] Idempotency
-- [ ] Vehicle capacity matching
+- [x] Vehicle capacity matching
 - [ ] Integration and concurrency tests
+
+**Current sprint:** Sprint 1 — secure API authentication and access control. See the [Sprint 1 plan](docs/sprints/sprint-01.md).
 
 ### Phase 2 — Ecosystem Expansion
 

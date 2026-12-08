@@ -1,8 +1,8 @@
 # Project Status: 4mulaShift
 
 **Last updated:** 2026-12-08
-**Phase:** Phase 1 (MVP), Sprint 1 in progress
-**Current step:** Runnable starter slice: registration, frontend, Docker app service and Postman
+**Phase:** Phase 1 (MVP), Sprint 1 planned
+**Current step:** Secure API authentication and access control ([Sprint 1 plan](sprints/sprint-01.md))
 
 ## One-line summary
 
@@ -65,7 +65,8 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 - PRD section 11 open questions (fairness formula, accept window, fewer than 3 vendors, offer expiry, refunds, commission) and the launch city.
 - GitHub Projects board not created yet.
 - Design-phase dates in `dev-log.md` are approximate; check with `git log --date=short`.
-- Full Compose startup, API smoke checks and database-backed tests passed on 2026-12-08; TS-022 is resolved.
+- Sprint 1 will complete authentication and route authorization before lead creation begins; see `docs/sprints/sprint-01.md`.
+- Execute the existing Postman smoke collection and add the Sprint 1 authentication requests.
 - Login, move creation/allocation, booking/payment application workflows and authorization are not implemented.
 
 ## Known issues and tips
@@ -79,6 +80,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 ## Documentation index
 
 - `docs/PRD.md`, `docs/user-stories.md`
+- `docs/sprints/sprint-01.md`
 - `docs/02-design/`: `er-diagram.md`, `hld.md`, `api-spec.md`
 - `docs/03-adr/`: ADR 0001 to 0003
 - `docs/interview/`: notes 00 to 07 (07 has daily entries)
