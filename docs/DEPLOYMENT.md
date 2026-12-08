@@ -6,6 +6,7 @@ The repository includes a Render Blueprint for a **free demo**, not production. 
 
 - Render's free web service sleeps after inactivity; its first request after sleeping can take about a minute.
 - Neon Free is suitable for a prototype and suspends the database when idle.
+- The demo uses PostgreSQL only; Redis is not provisioned, so its optional health check is disabled.
 - Use test data only. Vehicle capacity values are placeholders, and this MVP is not ready for real moves, customer data or payments.
 - Database records live in Neon, not the web container's temporary filesystem.
 
