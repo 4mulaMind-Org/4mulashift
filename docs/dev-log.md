@@ -311,3 +311,18 @@ Every entry starts with its date (`## YYYY-MM-DD: title`), the day the work actu
 
 **Next**
 - Review unresolved product decisions and plan Sprint 2 for vendor allocation/offer acceptance. Booking, payment and WebSocket updates remain later work.
+
+## 2026-12-08 (update): Pickup and destination location flow
+
+**Done**
+- Added separate pickup/current-location and destination State/City selectors. Both load active service cities from the API, and selecting a city synchronizes its state.
+- Added browser geolocation to fill the pickup address with coordinates after sign-in and user permission. The browser does not reverse-geocode or send coordinates to a third-party service; coordinates are submitted only with a saved request.
+- Kept the API contract unchanged: the pickup/service city is sent as `cityId`, and destination city/state is included in `dropAddress`.
+
+**Verification**
+- `mvn -f services/backend/pom.xml -DskipTests package` and JavaScript syntax checks passed.
+- Selector and request-payload checks passed for distinct pickup and destination city/state values.
+- The Render page and updated static assets returned HTTP 200. `GET /api/v1/cities` returned the single active demo city, Mathura, Uttar Pradesh.
+
+**Limitations**
+- The public demo only configures Mathura, Uttar Pradesh. Additional options must be added as verified active service cities; the app does not infer unsupported service areas from GPS coordinates.

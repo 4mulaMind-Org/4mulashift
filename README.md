@@ -69,9 +69,13 @@ For backend development without a backend container, start only the dependencies
 - Browse active cities configured in the database.
 - Match a requested cargo volume and weight to a supported vehicle type.
 - Register a customer account and sign in with a short-lived JWT; passwords are BCrypt-hashed.
+- Choose pickup and destination State/City from the active-city API; choosing a city selects its state.
+- After sign-in, use the browser's location permission to put current GPS coordinates in the pickup address.
 - Submit a move request and save it in PostgreSQL with status `NEW` and a matched vehicle.
 - Return to see that customer's saved requests; API ownership checks prevent cross-account access.
 - See API availability and readable validation/business errors in the UI.
+
+The location button records coordinates only; it does not reverse-geocode them into a place name or send them to a third-party geocoder. Coordinates are submitted to the app only with the saved request. Both State/City selectors show only cities configured as active service locations; the public demo currently has Mathura, Uttar Pradesh.
 
 This is deliberately an early, honest slice of the product. A saved move request is not yet a vendor booking or confirmation; vendor allocation, booking and payments remain future work. The separate vehicle estimator is still labelled as an estimate and does not save a move. See [local development and troubleshooting](docs/LOCAL_DEVELOPMENT.md) for API details and recovery steps.
 
@@ -79,7 +83,7 @@ Stop containers from the repository root with `docker compose down`. This keeps 
 
 ### Public demo deployment
 
-A free-tier Render + Neon demo Blueprint is in [`render.yaml`](render.yaml). Follow the [deployment guide](docs/DEPLOYMENT.md); never commit cloud credentials or use real customer data in this learning/demo deployment.
+A free-tier [Render + Neon demo](https://fourmulashift-demo.onrender.com/) is available. The Blueprint is in [`render.yaml`](render.yaml). Follow the [deployment guide](docs/DEPLOYMENT.md); never commit cloud credentials or use real customer data in this learning/demo deployment.
 
 ---
 

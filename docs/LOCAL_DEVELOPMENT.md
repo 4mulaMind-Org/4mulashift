@@ -27,6 +27,8 @@ The UI is served from the same Spring Boot application and calls its real REST e
 
 Vendor allocation, offer acceptance, bookings, payments and live status notifications are not implemented. A saved request is not a vendor booking or confirmation. Login tokens are kept in the current browser tab's session storage.
 
+The customer request form has separate pickup/current-location and destination State/City selectors, populated from `GET /api/v1/cities`; choosing a city also selects its state. The request form (including the location button) is enabled after a customer signs in. "Use my current location" uses the browser Geolocation API to put latitude/longitude into the pickup address. It requires browser permission and a secure context (HTTPS or localhost); it does not reverse-geocode coordinates or contact a third-party geocoder. Coordinates are sent to this app only when the customer submits the request. The selected pickup/service city is sent as `cityId`; destination city/state is included in the `dropAddress` text to preserve the existing API contract.
+
 ## Run the complete app in Docker
 
 ### Prerequisites
@@ -114,7 +116,7 @@ curl -i -X POST http://localhost:8080/api/v1/leads \
   -d '{"cityId":1,"pickupAddress":"Pickup address","dropAddress":"Drop address","moveDate":"2030-01-15","volumeCft":180,"weightKg":900}'
 ```
 
-The request is saved as `NEW` and includes the smallest configured vehicle that fits. Repeating the same customer/key/body returns the existing request; changing the body while reusing the key returns `409 IDEMPOTENCY_KEY_REUSED`. An oversized load returns `422 LOAD_EXCEEDS_CAPACITY` without creating a row.
+The request is saved as `NEW` and includes the smallest configured vehicle that fits. In the browser UI, `cityId` is the selected pickup/service city; the selected destination city/state is included in `dropAddress`. Repeating the same customer/key/body returns the existing request; changing the body while reusing the key returns `409 IDEMPOTENCY_KEY_REUSED`. An oversized load returns `422 LOAD_EXCEEDS_CAPACITY` without creating a row.
 
 ## City seed data (local development only)
 
