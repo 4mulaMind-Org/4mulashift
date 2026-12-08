@@ -100,8 +100,10 @@
           <div class="form-card">
             <div class="card-title"><div><p class="step-label">QUICK ESTIMATE</p><h3>What are you moving?</h3></div><span class="spark" aria-hidden="true">✳</span></div>
             <form id="estimate-form" class="form-stack">
-              <label for="city">Destination city <span class="optional">(optional)</span></label>
-              <select id="city" name="city"><option value="">Choose a configured city</option></select>
+              <div class="field-row">
+                <div><label for="estimate-state">State <span class="optional">(optional)</span></label><select id="estimate-state"><option value="">Choose a state</option></select></div>
+                <div><label for="city">Destination city <span class="optional">(optional)</span></label><select id="city" name="city"><option value="">Choose a service city</option></select></div>
+              </div>
               <small class="field-note">For planning only; this estimate does not save a move.</small>
               <div class="field-row">
                 <div><label for="volume">Cargo volume</label><div class="unit-input"><input id="volume" name="volume" type="number" min="1" step="1" placeholder="e.g. 180" required><span>CFT</span></div></div>
@@ -164,9 +166,27 @@
               <form id="lead-form" class="form-stack">
                 <fieldset id="lead-fields" disabled>
                   <div class="form-stack">
-                    <div><label for="request-city">Service city</label><select id="request-city" name="cityId" required><option value="">Choose a configured city</option></select></div>
-                    <div><label for="pickup-address">Pickup address</label><input id="pickup-address" name="pickupAddress" maxlength="500" autocomplete="street-address" required></div>
-                    <div><label for="drop-address">Drop-off address</label><input id="drop-address" name="dropAddress" maxlength="500" required></div>
+                    <div>
+                      <p class="step-label">PICKUP / CURRENT LOCATION</p>
+                      <div class="field-row">
+                        <div><label for="pickup-state">State</label><select id="pickup-state"><option value="">Choose a state</option></select></div>
+                        <div><label for="pickup-city">City</label><select id="pickup-city" name="cityId" required><option value="">Choose a service city</option></select></div>
+                      </div>
+                    </div>
+                    <div>
+                      <p class="step-label">DESTINATION</p>
+                      <div class="field-row">
+                        <div><label for="destination-state">State</label><select id="destination-state"><option value="">Choose a state</option></select></div>
+                        <div><label for="destination-city">City</label><select id="destination-city" required><option value="">Choose a service city</option></select></div>
+                      </div>
+                    </div>
+                    <div>
+                      <label for="pickup-address">Pickup address</label>
+                      <input id="pickup-address" name="pickupAddress" maxlength="500" autocomplete="street-address" required>
+                      <button id="use-current-location" class="button button-outline button-full" type="button">Use my current location</button>
+                      <small class="field-note">GPS coordinates fill this address. Location is sent only when you save the request.</small>
+                    </div>
+                    <div><label for="drop-address">Destination address</label><input id="drop-address" name="dropAddress" maxlength="500" required></div>
                     <div class="field-row">
                       <div><label for="move-date">Move date</label><input id="move-date" name="moveDate" type="date" required></div>
                       <div><label for="request-volume">Cargo volume</label><div class="unit-input"><input id="request-volume" name="volumeCft" type="number" min="1" step="1" required><span>CFT</span></div></div>

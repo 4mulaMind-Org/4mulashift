@@ -9,16 +9,51 @@ export function mountLeadFlow(leadService, authService) {
     document.querySelector("#lead-history"),
     document.querySelector("#lead-history-status"),
   );
-  const submitButton = form.querySelector("button");
+  const submitButton = form.querySelector('button[type="submit"]');
   const submitLabel = submitButton.querySelector(".button-label");
+  const locationButton = document.querySelector("#use-current-location");
+  const pickupAddress = document.querySelector("#pickup-address");
+
+  locationButton.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showFeedback(formOutput, "This browser does not support location access.", "error");
+      return;
+    }
+
+    clearFeedback(formOutput);
+    locationButton.disabled = true;
+    locationButton.textContent = "Getting your location…";
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        pickupAddress.value = `Current location: ${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`;
+        locationButton.disabled = false;
+        locationButton.textContent = "Use my current location";
+      },
+      (error) => {
+        const message = error.code === 1
+          ? "Location permission was denied. Allow location access in your browser and try again."
+          : error.code === 3
+            ? "Location lookup timed out. Please try again."
+            : "Your current location is unavailable. Please enter the pickup address manually.";
+        showFeedback(formOutput, message, "error");
+        locationButton.disabled = false;
+        locationButton.textContent = "Use my current location";
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const values = new FormData(form);
+    const pickupCity = form.querySelector("#pickup-city").selectedOptions[0].textContent;
+    const pickupState = form.querySelector("#pickup-state").value;
+    const destinationCity = form.querySelector("#destination-city").selectedOptions[0].textContent;
+    const destinationState = form.querySelector("#destination-state").value;
     const request = {
       cityId: Number(values.get("cityId")),
-      pickupAddress: values.get("pickupAddress").trim(),
-      dropAddress: values.get("dropAddress").trim(),
+      pickupAddress: `${pickupCity}, ${pickupState} — ${values.get("pickupAddress").trim()}`,
+      dropAddress: `${destinationCity}, ${destinationState} — ${values.get("dropAddress").trim()}`,
       moveDate: values.get("moveDate"),
       volumeCft: Number(values.get("volumeCft")),
       weightKg: Number(values.get("weightKg")),
