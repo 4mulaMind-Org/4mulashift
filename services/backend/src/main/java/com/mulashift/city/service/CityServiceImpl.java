@@ -54,6 +54,14 @@ public class CityServiceImpl implements CityService {
 
     @Override
     @Transactional(readOnly = true)
+    public CityResponse getActiveById(Long id) {
+        return cityRepository.findByIdAndActiveTrue(id)
+                .map(cityMapper::toResponse)
+                .orElseThrow(() -> new CityNotFoundException(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<CityResponse> listActive() {
         return cityMapper.toResponses(cityRepository.findByActiveTrue());
     }

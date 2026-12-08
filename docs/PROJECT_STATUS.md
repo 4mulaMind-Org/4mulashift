@@ -1,8 +1,8 @@
 # Project Status: 4mulaShift
 
 **Last updated:** 2026-12-08
-**Phase:** Phase 1 (MVP), Sprint 1 planned
-**Current step:** Secure API authentication and access control ([Sprint 1 plan](sprints/sprint-01.md))
+**Phase:** Phase 1 (MVP), Sprint 1 complete
+**Current step:** Sprint 1 customer flow implemented and verified; Sprint 2 not started ([Sprint 1 plan](sprints/sprint-01.md))
 
 ## One-line summary
 
@@ -10,7 +10,7 @@ Relocation platform. MVP: moving leads in one city, fair allocation to top 3 ven
 
 ## Stack (in use)
 
-Java 21, Spring Boot 4.1.2, Maven, HTML/CSS/JavaScript served by Spring Boot, PostgreSQL 16, Redis 7, Flyway, Docker Compose, Lombok, Actuator and Postman. Login/security and Testcontainers remain future work.
+Java 21, Spring Boot 4.1.2, Maven, modular HTML/CSS/JavaScript served by Spring Boot, PostgreSQL 16, Redis 7, Flyway, Docker Compose, Spring Security/JWT, Lombok, Actuator and Postman. Testcontainers remain future work.
 
 ## Repo
 
@@ -28,7 +28,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 | 2. PRD v0.1 | Done (launch city still to decide) |
 | 3. User stories (16) | Done |
 | 4. ER diagram, HLD, API spec, ADR 0001 to 0003 | Done (apply TS-005 index fix to `er-diagram.md`) |
-| Postman collection | Local API smoke collection added |
+| Postman collection | Authenticated customer flow and API smoke requests added |
 | Sprint 1 Day 1: Spring Boot project | Done |
 | Sprint 1 Day 2: Docker Compose (Postgres, Redis) | Done, both healthy |
 | Sprint 1 Day 3: connect app to Postgres and Redis | Done, health UP |
@@ -42,8 +42,8 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 | HTML/CSS/JavaScript starter UI | Served by Spring Boot; connects to supported APIs |
 | Docker backend service | Added to Compose; full runtime verification passed on 2026-12-08 |
 | Flyway V4 (bookings, payments), V5 (audit_logs) | Done and verified (schema versions 4 and 5) |
-| Entities and repositories | City, vehicle and user implemented; remaining modules pending |
-| Registration | Implemented; authentication (Spring Security, JWT) not started |
+| Entities and repositories | City, vehicle, user and lead implemented |
+| Customer request flow | Sprint 1 complete: login, saved leads, vehicle recommendation and reload-persistent history |
 | Allocation engine, booking with row lock, concurrency test | Not started |
 | Idempotency filter, payment | Not started |
 
@@ -65,9 +65,9 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 - PRD section 11 open questions (fairness formula, accept window, fewer than 3 vendors, offer expiry, refunds, commission) and the launch city.
 - GitHub Projects board not created yet.
 - Design-phase dates in `dev-log.md` are approximate; check with `git log --date=short`.
-- Sprint 1 will complete authentication and route authorization before lead creation begins; see `docs/sprints/sprint-01.md`.
-- Execute the existing Postman smoke collection and add the Sprint 1 authentication requests.
-- Login, move creation/allocation, booking/payment application workflows and authorization are not implemented.
+- Vendor allocation, booking and payment follow in later sprints.
+- Run the Postman collection in Postman Desktop; equivalent registration/login/create/history paths were verified through the browser and integration tests.
+- Vendor allocation, booking/payment workflows and real-time status updates are not implemented.
 
 ## Known issues and tips
 
@@ -75,6 +75,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 - Stop the app before restarting. Check `lsof -i :8080` for a leftover process.
 - Never edit an applied migration; add a new version.
 - `.env` is ignored by Git; `.env.example` is the template. `spring.config.import` lists both `../../.env` and `./.env`.
+- Local `.env` must use credentials matching the existing Compose database volume and a private `JWT_SECRET`; never commit it.
 - Copying text out of the chat loses markdown symbols; download the file cards instead.
 
 ## Documentation index
@@ -162,3 +163,23 @@ Baseline above is as of 2026-11-15. Each update below lists only what changed. W
 
 **Next**
 - Implement the lead creation/allocation workflow as the next vertical slice; execute the Postman collection as part of the API smoke workflow.
+
+### 2026-12-08: Sprint 1 customer flow complete
+
+**Progress**
+- Completed customer login, authenticated lead creation, idempotency, active-city and capacity validation, and customer-owned history.
+- The frontend is split into focused API, auth, session, catalog, estimate, lead and health modules; the HLD records SRP, OCP, LSP, ISP and DIP boundaries.
+- Rebuilt and browser-verified the full Compose application. A saved request remained visible after reload as `NEW` with the recommended TEMPO vehicle.
+- Removed the temporary browser-test customer and its lead after verification.
+
+**Verification**
+- `./mvnw clean test` on Java 21 passed: 46 tests, 0 failures, 0 errors, 0 skipped.
+- Frontend JavaScript syntax, Postman JSON and Compose configuration validation passed.
+- Docker Compose backend, PostgreSQL and Redis were running; the browser exercised registration, sign-in, request submission, reload and history.
+
+**Open items**
+- Execute the prepared Postman collection from Postman Desktop; automated backend tests and the browser flow cover its core customer endpoints.
+- Vendor allocation, booking/payment and live status updates remain out of scope.
+
+**Next**
+- Plan Sprint 2 around vendor allocation and offer acceptance after confirming the unresolved product rules in the PRD.

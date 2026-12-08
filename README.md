@@ -49,7 +49,9 @@ The application is a Java 21 / Spring Boot modular monolith. Its HTML/CSS/JavaSc
    cp .env.example .env
    ```
 
-2. From the repository root, build and start the full application:
+2. Set `JWT_SECRET` in `.env` to the output of `openssl rand -base64 32`. If you need to create cities on a fresh database, also set both `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD`; the optional admin password must be at least 12 characters.
+
+3. From the repository root, build and start the full application:
 
    ```bash
    docker compose up --build -d
@@ -66,10 +68,12 @@ For backend development without a backend container, start only the dependencies
 
 - Browse active cities configured in the database.
 - Match a requested cargo volume and weight to a supported vehicle type.
-- Register a customer or vendor account; passwords are hashed by the backend.
+- Register a customer account and sign in with a short-lived JWT; passwords are BCrypt-hashed.
+- Submit a move request and save it in PostgreSQL with status `NEW` and a matched vehicle.
+- Return to see that customer's saved requests; API ownership checks prevent cross-account access.
 - See API availability and readable validation/business errors in the UI.
 
-This is deliberately an early, honest slice of the product. Move request submission, vendor allocation, sign-in, bookings and payments are **not implemented yet**; the UI labels estimates as estimates and does not claim to save a move. See [local development and troubleshooting](docs/LOCAL_DEVELOPMENT.md) for API details and recovery steps.
+This is deliberately an early, honest slice of the product. A saved move request is not yet a vendor booking or confirmation; vendor allocation, booking and payments remain future work. The separate vehicle estimator is still labelled as an estimate and does not save a move. See [local development and troubleshooting](docs/LOCAL_DEVELOPMENT.md) for API details and recovery steps.
 
 Stop containers from the repository root with `docker compose down`. This keeps database volumes. Do not use `docker compose down -v` unless you intentionally want to delete local database data.
 
@@ -145,6 +149,9 @@ Critical state changes should remain consistent under concurrent requests and fa
 
 ### Modular Architecture
 The platform begins with a modular architecture, keeping domains separated without introducing unnecessary distributed complexity.
+
+### SOLID Design
+Backend controllers depend on focused service interfaces, while repositories and module services are injected at the composition boundary. The frontend separates API transport, feature services, session storage and DOM-facing modules so each flow can evolve without accumulating unrelated behavior.
 
 ### AI-Assisted, Not AI-Dependent
 Machine learning can improve predictions and recommendations, but safety-critical operations should retain reliable rule-based fallbacks.
@@ -428,7 +435,7 @@ This creates opportunities for:
 - [x] Vehicle capacity matching
 - [ ] Integration and concurrency tests
 
-**Current sprint:** Sprint 1 — secure API authentication and access control. See the [Sprint 1 plan](docs/sprints/sprint-01.md).
+**Current sprint:** Sprint 1 — authenticated customers create and view database-backed move requests with a vehicle recommendation. See the [Sprint 1 plan](docs/sprints/sprint-01.md).
 
 ### Phase 2 — Ecosystem Expansion
 

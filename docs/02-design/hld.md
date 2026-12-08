@@ -36,8 +36,9 @@ flowchart LR
 | Module | Responsibility | Owns tables |
 |---|---|---|
 | `user` | Registration, login, roles, JWT | `users` |
-| `vendor` | Vendor profile, KYC status, quota, rating, vehicles | `vendors`, `vehicles`, `vehicle_types` |
-| `lead` | Create and track requests, vehicle matching, status flow | `leads` |
+| `vendor` | Vendor profile, KYC status, quota, rating | `vendors`, `vehicles` |
+| `vehicle` | Vehicle catalog and capacity matching | `vehicle_types` |
+| `lead` | Create and track requests, status flow | `leads` |
 | `allocation` | Score eligible vendors, create 3 offers, handle accept, reject and expiry | `lead_allocations` |
 | `booking` | Confirm booking with row lock, cancellation | `bookings` |
 | `payment` | Create payment, verify webhook, idempotent updates | `payments` |
@@ -77,7 +78,23 @@ controller  ->  service (interface + impl)  ->  repository  ->  entity
 - Repository: data access only.
 - Entities never leave the service layer; the API uses DTOs.
 
-## 5. Key flow 1: request to allocation
+## 5. SOLID boundaries
+
+The current customer-request slice applies SOLID at both application edges:
+
+| Principle | Backend | Frontend |
+|---|---|---|
+| Single Responsibility | Controllers translate HTTP; services own use cases; repositories persist; mappers translate DTOs. | `ApiClient` handles HTTP, services handle endpoint use cases, UI modules handle DOM events/rendering, and `SessionStore` owns token storage. |
+| Open/Closed | New use cases are added behind service contracts and new routes rather than expanding unrelated controllers. | New screens/features are composed from modules and injected services; existing API transport code stays unchanged. |
+| Liskov Substitution | `AuthService`, `LeadService`, `CityService` and `VehicleMatchingService` implementations honor their contracts; controllers depend on the interfaces. | UI modules accept collaborators by their method contract, so an alternate service implementation can be injected without changing rendering logic. |
+| Interface Segregation | Services expose focused operations per domain instead of one application-wide service interface. | UI modules receive only the service they need; authentication, catalog and lead flows remain separate. |
+| Dependency Inversion | Controllers depend on service interfaces; use-case services depend on repositories and other module interfaces, not on their controllers or persistence details. | UI modules receive API/domain services through composition in `app.js`; endpoint access is isolated in the API client/services. |
+
+Integration tests cover both allowed and denied roles, customer ownership, persistence and idempotency. Extend those contract tests whenever a service implementation or injected collaborator changes.
+
+## 6. Key flow 1: request to allocation
+
+The sequence below is the planned full MVP lifecycle. The current Sprint 1 implementation stops after the transactional save: the lead remains `NEW`, vehicle matching is completed through the `vehicle` service interface, and vendor allocation is not yet invoked.
 
 ```mermaid
 sequenceDiagram
@@ -104,7 +121,7 @@ sequenceDiagram
     end
 ```
 
-## 6. Key flow 2: accept to confirmed booking
+## 7. Key flow 2: accept to confirmed booking
 
 ```mermaid
 sequenceDiagram
@@ -133,7 +150,7 @@ sequenceDiagram
     end
 ```
 
-## 7. Cross-cutting concerns
+## 8. Cross-cutting concerns
 
 | Concern | Approach |
 |---|---|
@@ -146,7 +163,7 @@ sequenceDiagram
 | Config | Environment variables, secrets never committed |
 | Migrations | Flyway, one migration per change |
 
-## 8. Technology choices
+## 9. Technology choices
 
 | Layer | Choice | Reason |
 |---|---|---|
@@ -160,7 +177,7 @@ sequenceDiagram
 | Packaging | Docker, Docker Compose | One command to run the app, Postgres and Redis |
 | CI | GitHub Actions | Build and test on every push |
 
-## 9. Deployment view (MVP)
+## 10. Deployment view (MVP)
 
 ```mermaid
 flowchart LR
@@ -172,7 +189,7 @@ flowchart LR
     APP --> RZ[Razorpay test API]
 ```
 
-## 10. Requirement coverage
+## 11. Requirement coverage
 
 | Requirement | Where it is handled |
 |---|---|
@@ -183,19 +200,19 @@ flowchart LR
 | Roles (US-15) | Security layer, JWT |
 | Real-time status (US-06) | WebSocket notifications |
 
-## 11. Extension points (later phases)
+## 12. Extension points (later phases)
 
 - New lead types (PG, flat): add a `LeadType` value and a new `ScoringStrategy`; allocation, booking and payment stay unchanged.
 - AI scoring: a separate Python service behind the same `ScoringStrategy` interface, with the rule-based version as fallback.
 - Microservices: extract a module along its service interface; tables are already owned per module.
 
-## 12. Architecture Decision Records to write next
+## 13. Architecture Decision Records to write next
 
 - ADR-001: Pessimistic row lock in PostgreSQL for booking
 - ADR-002: Modular monolith instead of microservices
 - ADR-003: Idempotency in Redis plus database constraints
 
-## 13. Open design questions
+## 14. Open design questions
 
 - Offer expiry: scheduled job or delayed check? (A scheduled job is the simpler MVP choice.)
 - Where should the accept-window logic live if we add one?

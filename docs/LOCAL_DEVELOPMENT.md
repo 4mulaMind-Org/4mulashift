@@ -4,7 +4,7 @@ The runnable stack keeps the documented modular-monolith architecture:
 
 - Java 21 / Spring Boot REST API and static HTML/CSS/JavaScript frontend
 - PostgreSQL 16 as the application database
-- Redis 7, available for the planned idempotency workflow
+- Redis 7, available for later allocation and notification workflows
 - Docker Compose for the backend and infrastructure containers
 - Postman for manual API exploration
 
@@ -18,9 +18,14 @@ The UI is served from the same Spring Boot application and calls its real REST e
 | Vehicle catalog | `GET /api/v1/vehicle-types` | Shows configured limits | PostgreSQL |
 | Vehicle matching | `POST /api/v1/vehicle-matches` | Estimates by CFT and kg | Reads catalog; does not save a move |
 | Customer/vendor registration | `POST /api/v1/auth/register` | Registration form | PostgreSQL; password is BCrypt-hashed |
+| Customer login | `POST /api/v1/auth/login` | Sign-in form | BCrypt verification; short-lived JWT |
+| Current profile | `GET /api/v1/users/me` | Restores an existing browser session | PostgreSQL |
+| Customer move request | `POST /api/v1/leads` | Validated request form | PostgreSQL; `NEW` status and matched vehicle |
+| Customer request history | `GET /api/v1/leads`, `GET /api/v1/leads/{id}` | Saved request list | Customer ownership enforced by the API |
+| Admin city setup | `POST /api/v1/admin/cities` | Postman/API only | Requires an ADMIN token |
 | Health | `GET /actuator/health` | Connection indicator | Spring Boot / configured dependencies |
 
-The database schema also includes leads, allocations, bookings, payments and audit logs, but their application workflows are not implemented. There is no login/token flow, no saved move request, and no booking/payment UI. The interface must not imply these capabilities exist.
+Vendor allocation, offer acceptance, bookings, payments and live status notifications are not implemented. A saved request is not a vendor booking or confirmation. Login tokens are kept in the current browser tab's session storage.
 
 ## Run the complete app in Docker
 
@@ -28,7 +33,9 @@ The database schema also includes leads, allocations, bookings, payments and aud
 
 - Docker Desktop and Docker Compose
 
-From the repository root, create `.env` from `.env.example` only if no `.env` exists. Review local values if required. Do not overwrite an existing `.env`, commit it, or paste its contents into logs.
+From the repository root, create `.env` from `.env.example` only if no `.env` exists. Do not overwrite an existing `.env`, commit it, or paste its contents into logs. Set `JWT_SECRET` to the output of `openssl rand -base64 32` before starting the app.
+
+To manage service cities on a fresh database, optionally set both `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` in `.env` before first startup. The password must be at least 12 characters and no more than 72 UTF-8 bytes. The app creates this account once with the ADMIN role and hashes its password; leaving both values empty disables bootstrap. Never commit or share the credentials.
 
 ```bash
 cp .env.example .env
@@ -95,25 +102,38 @@ curl -i -X POST http://localhost:8080/api/v1/auth/register \
   -d '{"name":"Demo Customer","email":"demo@example.test","phone":"+919876543210","password":"change-this-demo-password","role":"CUSTOMER"}'
 ```
 
-Registration returns HTTP 201 and a user profile without the password/hash. Repeating the same email should return a duplicate-email response. Never use a real password for this local demo.
+Registration returns HTTP 201 and a user profile without the password/hash. Repeating the same email returns a duplicate-email response. Sign in with `POST /api/v1/auth/login` to receive a short-lived access token. Send it as `Authorization: Bearer <access-token>` to `/api/v1/users/me` and customer lead endpoints. Never use a real password for this local demo.
+
+Create a customer request with the returned token and a configured active city:
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/leads \
+  -H 'Authorization: Bearer <access-token>' \
+  -H 'Idempotency-Key: <unique-request-key>' \
+  -H 'Content-Type: application/json' \
+  -d '{"cityId":1,"pickupAddress":"Pickup address","dropAddress":"Drop address","moveDate":"2030-01-15","volumeCft":180,"weightKg":900}'
+```
+
+The request is saved as `NEW` and includes the smallest configured vehicle that fits. Repeating the same customer/key/body returns the existing request; changing the body while reusing the key returns `409 IDEMPOTENCY_KEY_REUSED`. An oversized load returns `422 LOAD_EXCEEDS_CAPACITY` without creating a row.
 
 ## City seed data (local development only)
 
-The city table starts empty on a fresh database. To add a development city:
+The city table starts empty on a fresh database. After configuring the optional bootstrap admin, sign in with that email/password to obtain an access token, then create a city:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/v1/admin/cities \
+  -H 'Authorization: Bearer <admin-access-token>' \
   -H 'Content-Type: application/json' \
   -d '{"name":"Mathura","state":"Uttar Pradesh"}'
 ```
 
-The admin endpoint is currently open because authentication/authorization is not implemented. It is for local development only and must be protected before any public deployment. The city value in the vehicle estimator is planning context only; the matching endpoint does not accept or persist a city.
+The admin endpoint requires the ADMIN role. The city value in the vehicle estimator is planning context only; only a saved request includes a city.
 
 ## Postman
 
-Import [`postman/4mulaShift-local.postman_collection.json`](../postman/4mulaShift-local.postman_collection.json) into Postman. The collection uses `http://localhost:8080` as its default `baseUrl` and includes health, city, vehicle matching and registration requests. Registration uses Postman's `{{$guid}}` dynamic variable to avoid email collisions.
+Import [`postman/4mulaShift-local.postman_collection.json`](../postman/4mulaShift-local.postman_collection.json) into Postman. The collection uses `http://localhost:8080` as its default `baseUrl` and includes health, city, vehicle matching, registration, login and saved-request flows. Configure the admin credentials in the collection when testing protected city setup. Registration uses Postman's GUID dynamic variable to avoid email collisions.
 
-Use only test data. The city-admin request is unauthenticated in this development stage.
+Use only test data and never store a production token or password in a shared Postman environment.
 
 ## Troubleshooting
 
@@ -123,7 +143,7 @@ PostgreSQL is not accepting connections. Start Docker Desktop, run `docker compo
 
 ### `password authentication failed` or unresolved `${POSTGRES_USER}`
 
-Confirm that the repository-root `.env` exists and has the variable names shown in `.env.example`. The backend reads the root `.env` when run from the backend folder; Compose also reads it for container configuration. Do not paste credentials into chat or commit `.env`.
+Confirm that the repository-root `.env` exists and has the variable names shown in `.env.example`, including a valid Base64 `JWT_SECRET` of at least 32 bytes. The backend reads the root `.env` when run from the backend folder; Compose also reads it for container configuration. Do not paste credentials into chat or commit `.env`.
 
 ### `class file version 65` / Java runtime recognizes only up to 61
 
@@ -147,7 +167,7 @@ Stop the existing application/container using the port or configure a deliberate
 
 - Confirm the API responds at `http://localhost:8080/actuator/health`.
 - In Docker, inspect `docker compose logs backend`; in local mode, inspect the Spring Boot terminal.
-- A fresh database has no active city until one is added through the development-only city-admin endpoint.
+- A fresh database has no active city until an ADMIN adds one. Configure the optional admin bootstrap credentials in `.env`, restart the backend, sign in as that admin and use `POST /api/v1/admin/cities`.
 - Vehicle types are seeded by Flyway V2. If the catalog is empty, inspect Flyway logs and `GET /api/v1/vehicle-types`.
 
 ## Capacity warning

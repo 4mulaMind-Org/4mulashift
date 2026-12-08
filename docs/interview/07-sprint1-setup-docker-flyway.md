@@ -346,4 +346,30 @@ Entry template:
 
 **Proof:** Java 21 `./mvnw clean package -DskipTests` succeeded; 28 database-independent tests passed before Docker was available; the UI script and Postman JSON validated; Compose syntax passed; the executable JAR contains all three UI assets. The full Compose stack was then started and its health and representative API endpoints were checked. `./mvnw clean test` passed against PostgreSQL on Java 21 (38 tests, 0 failures, 0 errors). The Postman collection is prepared but has not yet been executed through Postman.
 
-**Sprint planning update (2026-12-08):** Re-baselined Sprint 1 around secure API access. The goal is to authenticate existing customer/vendor accounts, protect private/admin routes, and verify `401`/`403` behavior through tests and Postman. Lead creation/allocation and frontend login are deliberately deferred. The full backlog and Definition of Done are in `docs/sprints/sprint-01.md`.
+**Sprint planning update (2026-12-08):** After clarifying that the goal is a genuinely usable product, Sprint 1 is a customer vertical slice: sign in, submit a move request, persist it as `NEW` with the matched vehicle, and view saved requests. Allocation, booking, payment and WebSocket updates remain later work. The full backlog and Definition of Done are in `docs/sprints/sprint-01.md`.
+
+### Day 13 (2026-12-08): Authenticated customer request flow
+
+**30-second explanation:** "I completed the first real customer workflow in the Spring Boot modular monolith. A customer registers and signs in, submits a move request, and gets a database-backed `NEW` request with a vehicle that fits both volume and weight. Their saved history is scoped to their identity and returns after a page reload. Vendor allocation, booking and payment are still clearly out of scope."
+
+**What I did:**
+
+- Added JWT authentication, role-aware route protection and customer identity derived from the token rather than request input.
+- Added transactional lead creation, idempotency, active-city validation, capacity matching and customer-owned history.
+- Split the browser behavior into focused modules for API transport, auth, session, catalog, estimate, lead submission/history and health.
+- Added focused integration coverage for ownership, authorization, idempotency, invalid input, inactive cities, capacity and login errors.
+- Updated the API contract, HLD, project status, dev log and troubleshooting record.
+
+**SOLID decisions:**
+
+- **SRP:** Controllers handle HTTP, services own use cases, repositories own persistence and each frontend module owns a focused browser concern.
+- **OCP:** The matching and use-case boundaries are behind service contracts, so later rules can be added without expanding unrelated controllers.
+- **LSP:** Collaborators are injected through their contracts; replacements must preserve the same success/error behavior and ownership guarantees.
+- **ISP:** Interfaces expose only the operations their callers need rather than a single broad application service.
+- **DIP:** Controllers and frontend composition depend on injected service/API abstractions, not concrete persistence or transport details.
+
+**Problems encountered:** TS-023 (local `.env` password differed from the existing PostgreSQL volume) and TS-024 (incorrect `/app.js` entry path); both were fixed and documented.
+
+**Verification:** Java 21 `./mvnw clean test`: 46 tests, 0 failures, 0 errors, 0 skipped. The rebuilt Compose application was exercised in the browser: register, sign in, save a move request, reload and see the `NEW` TEMPO request in history. The temporary smoke account and lead were deleted afterwards. Frontend JS syntax, Postman JSON and Compose configuration checks passed. The Postman collection is prepared but has not been run through Postman Desktop.
+
+**Sample interview question:** Q: How did you ensure users cannot submit a request for another customer's account? A: The API takes the customer ID from the validated JWT principal. It does not accept a customer ID in the request body, and the list query is scoped to that principal. Integration tests cover anonymous access and customer ownership.

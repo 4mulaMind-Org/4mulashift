@@ -11,5 +11,7 @@ public interface CityRepository extends JpaRepository<City, Long> {
 
     Optional<City> findByNameAndState(String name, String state);
 
+    Optional<City> findByIdAndActiveTrue(Long id);
+
     List<City> findByActiveTrue();
 }

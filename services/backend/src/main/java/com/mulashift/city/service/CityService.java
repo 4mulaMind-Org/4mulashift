@@ -12,5 +12,7 @@ public interface CityService {
 
     CityResponse getById(Long id);
 
+    CityResponse getActiveById(Long id);
+
     List<CityResponse> listActive();
 }

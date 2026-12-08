@@ -280,3 +280,34 @@ Every entry starts with its date (`## YYYY-MM-DD: title`), the day the work actu
 
 **Next**
 - Refine the authentication route/role matrix, then implement the Sprint 1 backlog and verify it through tests and Postman.
+
+## 2026-12-08 (update): Sprint 1 focused on a working customer flow
+
+**Decision**
+- Broadened Sprint 1 from authentication-only to a complete first vertical slice: customer login, persisted move request, capacity-matched vehicle, and the customer's saved request history.
+- Keep allocation, booking, payment and WebSocket updates out of this increment; status updates become meaningful after vendors can change a lead's state.
+
+**Next**
+- Implement the Sprint 1 tasks in order, starting with authentication and then the database-backed lead API and UI.
+
+## 2026-12-08 (update): Sprint 1 customer flow implemented and verified
+
+**Done**
+- Added JWT login and role-aware route protection, customer-only lead creation/history, database-backed idempotency, active-city validation and capacity-based vehicle matching.
+- Built the customer UI flow for registration, sign-in, request submission and saved history. Reloading the page restored the signed-in customer and fetched the saved request.
+- Rebuilt the Compose backend and verified browser registration, sign-in, a persisted `NEW` request with TEMPO recommendation, and history after reload.
+- Removed the temporary browser-test customer and its request after verification.
+- Updated the API/HLD wording so current Sprint 1 behavior is distinct from planned allocation and booking.
+
+**Verification**
+- `./mvnw clean test` on Java 21: 46 tests, 0 failures, 0 errors, 0 skipped.
+- Frontend JavaScript syntax, Postman collection JSON and `docker compose config` passed.
+- PostgreSQL/Redis and backend health checks were healthy during the browser verification.
+- The Postman collection is prepared but has not been run through Postman Desktop.
+
+**Troubleshooting**
+- TS-023: local `.env` Postgres credentials did not match the existing Compose database volume; the ignored local file was aligned without exposing its contents.
+- TS-024: the page initially referenced `/app.js` rather than the module path `/js/app.js`; correcting the entry path restored UI initialization.
+
+**Next**
+- Review unresolved product decisions and plan Sprint 2 for vendor allocation/offer acceptance. Booking, payment and WebSocket updates remain later work.

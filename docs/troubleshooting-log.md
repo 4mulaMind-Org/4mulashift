@@ -185,3 +185,17 @@ Status: **Fixed**, **Open**, or **Ignored (harmless)**.
 - **Cause:** PostgreSQL was not accepting connections when the test suite ran.
 - **Fix:** Start Docker Desktop and run `docker compose up -d` from the repository root, confirm PostgreSQL is healthy with `docker compose ps`, and rerun the tests.
 - **Lesson:** Separate environment startup failures from code/test assertion failures. Start the same database configuration that the application uses before database integration tests.
+
+## TS-023: Local database credentials did not match the Compose volume
+- **Date:** 2026-12-08 | **Status:** Fixed and verified
+- **Symptom:** PostgreSQL was healthy, but Maven integration tests failed with a password-authentication error.
+- **Cause:** The ignored local `.env` contained a Postgres password different from the one used when the existing persistent Compose volume was initialized.
+- **Fix:** Aligned the local ignored `.env` with the running database configuration, without printing or committing the secret, then reran the Java 21 suite successfully (46 tests, 0 failures, 0 errors).
+- **Lesson:** A healthy database does not guarantee application credentials match an existing volume. Verify the local environment privately; do not recreate or delete persistent data just to hide a credential mismatch.
+
+## TS-024: Frontend entry module used the wrong static path
+- **Date:** 2026-12-08 | **Status:** Fixed and browser-verified
+- **Symptom:** The page loaded, but the browser could not initialize the UI because its entry script request was unauthorized.
+- **Cause:** `index.html` referenced `/app.js`, while the module is served from `/js/app.js`.
+- **Fix:** Corrected the script source to `/js/app.js`, rebuilt the backend image and verified registration, sign-in, request submission and history in the browser.
+- **Lesson:** Static module paths must match both the packaged resource path and the security allow-list; verify the actual browser flow after changing them.

@@ -20,12 +20,16 @@ This is the human-readable endpoint list. Later it becomes an OpenAPI file (`api
 
 ### Idempotency behaviour
 
+The customer `POST /leads` endpoint implements the first persisted idempotency contract in this sprint:
+
 | Situation | Response |
 |---|---|
-| New key | Processed normally |
-| Same key, same body, already done | Stored response returned, header `Idempotent-Replayed: true` |
-| Same key, different body | `422` with code `IDEMPOTENCY_KEY_REUSED` |
-| Same key, first request still running | `409` with code `REQUEST_IN_PROGRESS` |
+| New key | Request is saved |
+| Same customer/key and same request data | Existing lead is returned; no second lead is inserted |
+| Same customer/key and different request data | `409` with code `IDEMPOTENCY_KEY_REUSED` |
+| Missing, blank or longer-than-100-character key | `400` with code `INVALID_IDEMPOTENCY_KEY` |
+
+This slice uses the database's unique `(customer_id, idempotency_key)` constraint as the final guard. The Redis-backed replay/filter behavior for other write endpoints remains future work.
 
 ### Error format (all errors)
 
@@ -50,8 +54,8 @@ Common codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403),
 | Method | Path | Role | Purpose | Story |
 |---|---|---|---|---|
 | POST | `/auth/register` | public | Register customer or vendor | US-15 |
-| POST | `/auth/login` | public | Returns JWT | US-15 |
-| GET | `/users/me` | any | Current user | US-15 |
+| POST | `/auth/login` | public | Verifies password and returns a 15-minute JWT | US-15 |
+| GET | `/users/me` | authenticated | Current user profile | US-15 |
 
 ### Vendors and vehicles (module `vendor`)
 
@@ -69,9 +73,9 @@ Common codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403),
 
 | Method | Path | Role | Purpose | Story |
 |---|---|---|---|---|
-| POST | `/leads` **IDEMP** | CUSTOMER | Create a moving request; triggers vehicle matching and allocation | US-01, 02, 03, 04 |
-| GET | `/leads/{id}` | CUSTOMER (own) | Lead status and offers summary | US-06 |
-| GET | `/leads` | CUSTOMER | My leads | US-06 |
+| POST | `/leads` **IDEMP** | CUSTOMER | Save a moving request as `NEW` and match a vehicle; allocation is not triggered yet | US-01, 02, 04 |
+| GET | `/leads/{id}` | CUSTOMER (own) | One saved request; another customer's ID returns 404 | US-06 |
+| GET | `/leads` | CUSTOMER | List only the caller's saved requests | US-06 |
 | POST | `/leads/{id}/cancel` | CUSTOMER (own) | Cancel before confirmation | |
 
 ### Offers (module `allocation`)
@@ -134,12 +138,19 @@ Common codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403),
 ```json
 {
   "id": 101,
-  "status": "OFFERED",
+  "cityId": 1,
+  "pickupAddress": "Sadar Bazar, Agra",
+  "dropAddress": "Sector 62, Noida",
+  "moveDate": "2026-12-05",
+  "volumeCft": 180,
+  "weightKg": 900,
+  "status": "NEW",
   "requiredVehicleType": "TEMPO",
-  "offersSent": 3,
   "createdAt": "2026-11-07T10:15:30Z"
 }
 ```
+
+`GET /api/v1/leads` returns an array of the current user's `LeadResponse` objects. `GET /api/v1/leads/{id}` returns one such object; a lead not owned by the caller is reported as `404 LEAD_NOT_FOUND`.
 
 ### Vendor views offers (customer phone hidden)
 
@@ -197,7 +208,7 @@ Common codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403),
 
 | Action | Lead | Allocation | Booking | Vendor |
 |---|---|---|---|---|
-| `POST /leads` | `NEW` then `OFFERED` | 3 rows `OFFERED` | none | none |
+| `POST /leads` | `NEW` (current slice) | none (allocation is later work) | none | none |
 | `accept` | `ACCEPTED` | chosen `ACCEPTED`, others closed | `PENDING_PAYMENT` | none |
 | payment success webhook | `CONFIRMED` | unchanged | `CONFIRMED` | `orders_this_month` +1, `last_order_at` updated |
 | payment window passes | `OFFERED` or admin review *(assumption)* | chosen `EXPIRED` | `CANCELLED`, slot released | none |
@@ -232,7 +243,7 @@ New endpoints, implemented in the `city` module and verified with `curl`:
 |---|---|---|---|---|
 | GET | `/cities` | public | List active cities | `200` |
 | GET | `/cities/{id}` | public | One city | `200`, or `404 NOT_FOUND` |
-| POST | `/admin/cities` | ADMIN (open until authentication exists) | Create a city | `201` with `Location`, or `409 CITY_ALREADY_EXISTS`, or `400 VALIDATION_ERROR` |
+| POST | `/admin/cities` | ADMIN | Create a city | `201` with `Location`, or `409 CITY_ALREADY_EXISTS`, or `400 VALIDATION_ERROR` |
 
 New error codes: `CITY_ALREADY_EXISTS` (409) and `MALFORMED_REQUEST` (400). For `VALIDATION_ERROR`, the `details` list holds one message per field, for example `name: must not be blank`.
 
@@ -246,3 +257,19 @@ New endpoints, implemented in the `vehicle` module and verified with `curl`:
 | POST | `/vehicle-matches` | public | Body `{"volumeCft", "weightKg"}`; returns the smallest vehicle type that fits | `200`, or `422 LOAD_EXCEEDS_CAPACITY`, or `400 VALIDATION_ERROR` |
 
 New error code: `LOAD_EXCEEDS_CAPACITY` (422).
+
+## Revision 2026-12-08: customer request slice
+
+The following endpoints are implemented with role-based access and standard `ApiError` responses:
+
+| Method | Path | Access | Implemented behavior |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Registers CUSTOMER or VENDOR; never returns the password/hash |
+| POST | `/auth/login` | Public | Returns a 15-minute HS256 bearer token; invalid credentials return `401 INVALID_CREDENTIALS` |
+| GET | `/users/me` | Authenticated | Returns the profile identified by the JWT user ID |
+| POST | `/leads` | CUSTOMER | Requires `Idempotency-Key`; validates active city and load; saves `NEW` lead with vehicle recommendation |
+| GET | `/leads` | CUSTOMER | Lists only the caller's requests |
+| GET | `/leads/{id}` | CUSTOMER (own) | Gets a request only when owned by the caller |
+| POST | `/admin/cities` | ADMIN | Protected; a local bootstrap admin can be configured through private environment variables |
+
+Additional lead errors: `INVALID_IDEMPOTENCY_KEY` (400), `IDEMPOTENCY_KEY_REUSED` (409), and `LEAD_NOT_FOUND` (404). Over-capacity requests return `LOAD_EXCEEDS_CAPACITY` (422) and do not persist a lead.

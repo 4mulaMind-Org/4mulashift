@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e2540385-772e-42d7-a49d-4c8ad9f2d146",
     "name": "4mulaShift - Local API",
-    "description": "Smoke requests for the currently implemented Spring Boot API. Uses local test data only. The admin city endpoint is not authenticated yet.",
+    "description": "Local smoke and customer-flow requests for the Spring Boot API. Uses test data only; configure JWT secret and optional bootstrap admin credentials locally.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -42,7 +42,22 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/cities"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Stores the first available city for the request flow', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const cities = pm.response.json();",
+                  "  if (cities.length) pm.collectionVariables.set('cityId', cities[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create a development city (run once)",
@@ -52,6 +67,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
               }
             ],
             "body": {
@@ -59,7 +78,7 @@
               "raw": "{\n  \"name\": \"Mathura\",\n  \"state\": \"Uttar Pradesh\"\n}"
             },
             "url": "{{baseUrl}}/api/v1/admin/cities",
-            "description": "Local development helper only. The endpoint is currently open and a repeated city returns a duplicate error."
+            "description": "Requires an ADMIN token. Configure the optional bootstrap admin in the repository-root .env before using this request."
           }
         }
       ]
@@ -154,12 +173,21 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Demo Customer\",\n  \"email\": \"demo-{{$guid}}@example.test\",\n  \"phone\": \"+919876543210\",\n  \"password\": \"Demo-Only-Password-123\",\n  \"role\": \"CUSTOMER\"\n}"
+              "raw": "{\n  \"name\": \"Demo Customer\",\n  \"email\": \"{{customerEmail}}\",\n  \"phone\": \"+919876543210\",\n  \"password\": \"Demo-Only-Password-123\",\n  \"role\": \"CUSTOMER\"\n}"
             },
             "url": "{{baseUrl}}/api/v1/auth/register",
             "description": "Uses a unique Postman-generated email. Never use a real password."
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('customerEmail', 'customer-' + pm.variables.replaceIn('{{$guid}}') + '@example.test');"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -176,6 +204,213 @@
               }
             }
           ]
+        },
+        {
+          "name": "Sign in as the registered customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"Demo-Only-Password-123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns a short-lived access token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const session = pm.response.json();",
+                  "  pm.expect(session.accessToken).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('customerAccessToken', session.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current customer profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/me"
+          }
+        },
+        {
+          "name": "Create a saved move request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cityId\": {{cityId}},\n  \"pickupAddress\": \"Test pickup address\",\n  \"dropAddress\": \"Test drop address\",\n  \"moveDate\": \"{{moveDate}}\",\n  \"volumeCft\": 180,\n  \"weightKg\": 900\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/leads",
+            "description": "Requires a cityId from the Cities folder. The saved lead is NEW, not a booking."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const moveDate = new Date();",
+                  "moveDate.setDate(moveDate.getDate() + 1);",
+                  "pm.collectionVariables.set('moveDate', moveDate.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Persists a NEW request and vehicle recommendation', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const lead = pm.response.json();",
+                  "  pm.expect(lead.status).to.eql('NEW');",
+                  "  pm.expect(lead.requiredVehicleType).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('leadId', lead.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my saved requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/leads"
+          }
+        },
+        {
+          "name": "Get one of my saved requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/leads/{{leadId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin setup (optional)",
+      "item": [
+        {
+          "name": "Sign in as bootstrap admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Set adminEmail/adminPassword only in a private local Postman environment."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin sign-in returns a token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.collectionVariables.set('adminAccessToken', pm.response.json().accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a service city",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{cityName}}\",\n  \"state\": \"Test State\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/cities"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('cityName', 'Test City ' + pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Creates a service city', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('cityId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
@@ -184,6 +419,51 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "customerEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cityId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "moveDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cityName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "leadId",
+      "value": "",
       "type": "string"
     }
   ]
