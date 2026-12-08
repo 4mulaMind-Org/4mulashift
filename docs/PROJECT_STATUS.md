@@ -41,6 +41,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 | User registration module | Implemented with password hashing and tests |
 | HTML/CSS/JavaScript starter UI | Served by Spring Boot; connects to supported APIs |
 | Docker backend service | Added to Compose; full runtime verification passed on 2026-12-08 |
+| Public demo deployment | Render + Neon free-tier Blueprint prepared; not yet deployed |
 | Flyway V4 (bookings, payments), V5 (audit_logs) | Done and verified (schema versions 4 and 5) |
 | Entities and repositories | City, vehicle, user and lead implemented |
 | Customer request flow | Sprint 1 complete: login, saved leads, vehicle recommendation and reload-persistent history |
@@ -66,6 +67,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 - GitHub Projects board not created yet.
 - Design-phase dates in `dev-log.md` are approximate; check with `git log --date=short`.
 - Vendor allocation, booking and payment follow in later sprints.
+- Create the Render/Neon resources from `render.yaml` using the deployment guide; requires owner account authorization.
 - Run the Postman collection in Postman Desktop; equivalent registration/login/create/history paths were verified through the browser and integration tests.
 - Vendor allocation, booking/payment workflows and real-time status updates are not implemented.
 
@@ -183,3 +185,16 @@ Baseline above is as of 2026-11-15. Each update below lists only what changed. W
 
 **Next**
 - Plan Sprint 2 around vendor allocation and offer acceptance after confirming the unresolved product rules in the PRD.
+
+### 2026-12-08: Public demo deployment prepared
+
+**Progress**
+- Added a Render free web-service Blueprint, Neon PostgreSQL SSL configuration and a deployment guide.
+- The Blueprint keeps JWT generation on the host and requires cloud database/admin secrets through the Render dashboard.
+
+**Verification**
+- Render YAML parsed successfully; local Compose configuration and diff whitespace checks passed.
+- Java 21 backend suite passed: 46 tests, 0 failures, 0 errors, 0 skipped.
+
+**Status**
+- Not live yet: Render/Neon account authorization and creation of cloud resources must be completed by the project owner. Use only test data on this demo.

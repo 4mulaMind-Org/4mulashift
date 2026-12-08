@@ -17,10 +17,7 @@ import com.mulashift.city.dto.CityResponse;
 import com.mulashift.city.dto.CreateCityRequest;
 import com.mulashift.city.service.CityService;
 
-/**
- * HTTP layer only: validates input, calls the service, returns DTOs.
- * The admin endpoint is open for now; it is restricted to the ADMIN role when authentication is added.
- */
+/** HTTP layer only: validates input, calls the service, and returns DTOs. */
 @RestController
 @RequestMapping("/api/v1")
 public class CityController {

@@ -77,6 +77,10 @@ This is deliberately an early, honest slice of the product. A saved move request
 
 Stop containers from the repository root with `docker compose down`. This keeps database volumes. Do not use `docker compose down -v` unless you intentionally want to delete local database data.
 
+### Public demo deployment
+
+A free-tier Render + Neon demo Blueprint is in [`render.yaml`](render.yaml). Follow the [deployment guide](docs/DEPLOYMENT.md); never commit cloud credentials or use real customer data in this learning/demo deployment.
+
 ---
 
 ## Overview
