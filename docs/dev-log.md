@@ -251,3 +251,19 @@ Every entry starts with its date (`## YYYY-MM-DD: title`), the day the work actu
 **Next**
 - Start the complete Compose stack, verify the browser flow and run the Postman collection.
 - Continue with the lead-creation and allocation vertical slice only after its API contract and tests are defined.
+
+## 2026-12-08 (update): Full Compose launch and database tests verified
+
+**Done**
+- Built and started the full Compose stack. PostgreSQL and Redis reported healthy, and the Spring Boot backend stayed up.
+- Verified the served UI and health endpoint returned HTTP 200; city and vehicle APIs returned the expected data, and a 180 CFT / 900 kg match returned TEMPO.
+- Ran `./mvnw clean test` on Java 21 with PostgreSQL available: 38 tests passed with no failures or errors.
+
+**Blocked**
+- None. TS-022 is resolved; see `docs/troubleshooting-log.md`.
+
+**Learned**
+- A successful package build is not enough to prove the stack works: run the app with its actual database and cache dependencies, then check the served page and representative API responses.
+
+**Next**
+- Implement the lead-creation and allocation vertical slice after defining its API contract and tests. The Postman collection is ready; its requests have not yet been executed through Postman.

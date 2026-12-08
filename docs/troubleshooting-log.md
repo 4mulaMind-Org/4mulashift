@@ -179,7 +179,8 @@ Status: **Fixed**, **Open**, or **Ignored (harmless)**.
 - **Lesson:** Check `./mvnw -version` as well as `java -version`; the Maven process must use the intended JDK.
 
 ## TS-022: Database-backed tests could not connect
-- **Date:** 2026-12-08 | **Status:** Open (start local infrastructure)
+- **Date:** 2026-12-08 | **Status:** Fixed and verified
+- **Verified:** Started the full Compose stack; PostgreSQL and Redis became healthy, and `./mvnw clean test` passed on Java 21 with PostgreSQL available (38 tests, 0 failures, 0 errors). The UI, health endpoint and representative city/vehicle APIs also returned expected responses.
 - **Symptom:** With Maven running on Java 21, Spring test contexts failed with `Connection to localhost:5432 refused`.
 - **Cause:** PostgreSQL was not accepting connections when the test suite ran.
 - **Fix:** Start Docker Desktop and run `docker compose up -d` from the repository root, confirm PostgreSQL is healthy with `docker compose ps`, and rerun the tests.

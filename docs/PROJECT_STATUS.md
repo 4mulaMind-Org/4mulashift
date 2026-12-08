@@ -40,7 +40,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 | City and vehicle modules | Implemented with API and tests |
 | User registration module | Implemented with password hashing and tests |
 | HTML/CSS/JavaScript starter UI | Served by Spring Boot; connects to supported APIs |
-| Docker backend service | Added to Compose; full runtime verification pending |
+| Docker backend service | Added to Compose; full runtime verification passed on 2026-12-08 |
 | Flyway V4 (bookings, payments), V5 (audit_logs) | Done and verified (schema versions 4 and 5) |
 | Entities and repositories | City, vehicle and user implemented; remaining modules pending |
 | Registration | Implemented; authentication (Spring Security, JWT) not started |
@@ -65,7 +65,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 - PRD section 11 open questions (fairness formula, accept window, fewer than 3 vendors, offer expiry, refunds, commission) and the launch city.
 - GitHub Projects board not created yet.
 - Design-phase dates in `dev-log.md` are approximate; check with `git log --date=short`.
-- Full Compose startup and database-backed test run are pending Docker Desktop availability (TS-022).
+- Full Compose startup, API smoke checks and database-backed tests passed on 2026-12-08; TS-022 is resolved.
 - Login, move creation/allocation, booking/payment application workflows and authorization are not implemented.
 
 ## Known issues and tips
@@ -147,15 +147,16 @@ Baseline above is as of 2026-11-15. Each update below lists only what changed. W
 
 **Verification**
 - `./mvnw clean package -DskipTests` succeeded with Java 21.
-- 28 database-independent backend unit tests passed.
+- 28 database-independent backend unit tests passed before Docker was available.
 - Frontend JavaScript syntax, Postman collection JSON, Compose syntax and inclusion of the static UI in the executable JAR were verified.
-- Docker configuration could not be fully exercised because Docker Desktop was not running. The Java 21 test run also needs PostgreSQL; see TS-021 and TS-022 in `docs/troubleshooting-log.md`.
+- The Compose stack was subsequently built and started; PostgreSQL and Redis became healthy, and the backend stayed up.
+- `GET /`, `/actuator/health`, city and vehicle endpoints returned expected responses; a 180 CFT / 900 kg estimate returned TEMPO.
+- `./mvnw clean test` passed against PostgreSQL on Java 21: 38 tests, 0 failures, 0 errors.
+- TS-022 is resolved; see the verification update in `docs/dev-log.md` and `docs/troubleshooting-log.md`.
 
 **Open items**
-- Start Docker Desktop, run `docker compose up --build -d`, and verify the UI/API at `http://localhost:8080`.
-- Rerun `./mvnw clean test` with PostgreSQL available.
 - Protect the currently open admin-city endpoint before any public deployment.
 - Confirm placeholder `max_kg` values and decide the remaining PRD questions.
 
 **Next**
-- Verify the full Compose launch and Postman smoke requests, then implement the lead creation/allocation workflow as the next vertical slice.
+- Implement the lead creation/allocation workflow as the next vertical slice; execute the Postman collection as part of the API smoke workflow.

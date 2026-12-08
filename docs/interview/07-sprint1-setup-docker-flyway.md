@@ -336,10 +336,12 @@ Entry template:
 - Served the UI and API from one Spring Boot origin to keep the Docker demo simple and avoid CORS configuration.
 - Kept the UI honest about incomplete workflows: there is no lead-creation, login, allocation, booking or payment API yet.
 
-**Problems encountered:** TS-021 (Maven defaulted to Java 17 while classes target Java 21) and TS-022 (Postgres was unavailable during integration tests).
+**Problems encountered:** TS-021 (Maven defaulted to Java 17 while classes target Java 21) and TS-022 (Postgres was unavailable during integration tests); both are resolved.
 
 **Sample interview question:** Q: Why not build a complete booking screen now? A: A frontend must not claim a transaction exists when the backend has no booking endpoint. I built a vertical slice over the working APIs and left future flows clearly marked until their domain logic and transaction guarantees exist.
 
+**Verification update (2026-12-08):** Built and started the full Compose stack; PostgreSQL and Redis were healthy. The served UI and health endpoint returned HTTP 200, city and vehicle API checks succeeded, and a 180 CFT / 900 kg load matched TEMPO. The full Java 21 test run passed against PostgreSQL: 38 tests, 0 failures, 0 errors. The Postman collection is prepared but has not yet been run through Postman.
+
 **Self-check:** 1) Which API endpoints does the UI call? 2) Why is the selected city not submitted with the vehicle estimate? 3) What has to be protected before the admin-city endpoint is exposed publicly?
 
-**Proof:** Java 21 `./mvnw clean package -DskipTests` succeeded; 28 database-independent tests passed; the UI script and Postman JSON validated; Compose syntax passed; the executable JAR contains all three UI assets. Docker runtime launch and Postgres-backed integration tests remain unverified until Docker Desktop is started.
+**Proof:** Java 21 `./mvnw clean package -DskipTests` succeeded; 28 database-independent tests passed before Docker was available; the UI script and Postman JSON validated; Compose syntax passed; the executable JAR contains all three UI assets. The full Compose stack was then started and its health and representative API endpoints were checked. `./mvnw clean test` passed against PostgreSQL on Java 21 (38 tests, 0 failures, 0 errors). The Postman collection is prepared but has not yet been executed through Postman.
