@@ -326,3 +326,12 @@ Every entry starts with its date (`## YYYY-MM-DD: title`), the day the work actu
 
 **Limitations**
 - The public demo only configures Mathura, Uttar Pradesh. Additional options must be added as verified active service cities; the app does not infer unsupported service areas from GPS coordinates.
+
+## 2026-12-08 (update): Future product discovery
+
+**Potential later-phase capabilities**
+- Explore a two-photo, AI-assisted move inventory/volume estimate. The AI should provide an editable suggestion and confidence; the customer confirms it, and deterministic capacity matching remains the fallback.
+- Explore importing historical data from the existing app after the source system/schema, field mapping, deduplication, privacy, validation and rollback approach are known.
+- Explore delivery and last-mile workflows after clarifying whether the need is move-service tracking, parcel delivery, or both.
+
+These are roadmap candidates only. They are not part of the current MVP or a commitment to implement a specific AI provider, migration source or delivery model.

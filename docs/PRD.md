@@ -86,7 +86,11 @@ Deferred to later phases: wrong vehicle sizing (AI volume estimation), unwanted 
 
 ### Later
 
-PG and flat leads, marketplace, home services, AI volume estimation, dynamic pricing, multi-city, partner API, live tracking.
+PG and flat leads, marketplace, home services, AI-assisted photo-based inventory/volume estimation, dynamic pricing, multi-city, partner API, live tracking, legacy app data import, and delivery/last-mile workflows.
+
+The photo-estimation concept may start with two customer-captured photos. AI output is advisory: show the suggested inventory/volume and confidence, let the customer review or correct it, then use the existing deterministic capacity rules for vehicle matching. Do not auto-book or price a move from an unverified image estimate.
+
+Legacy data import and delivery workflows are future discovery items, not MVP commitments. The legacy source/schema and whether "delivery" means move-service logistics, parcel delivery, or both must be decided before planning implementation.
 
 ## 8. Core flow
 
@@ -136,6 +140,11 @@ The strategy sits behind a `ScoringStrategy` interface, so other lead types can 
 - What is the offer expiry time, and what happens when all 3 vendors reject?
 - Cancellation and refund rules for customers and vendors.
 - Commission model and when it is charged.
+
+**Future discovery**
+- Which existing application/database contains the historical data, and what consent, retention, deduplication and rollback rules apply to importing it?
+- What should two photos capture (for example, room views or item groups), what accuracy is acceptable, and how long may photos be retained?
+- Does future delivery mean moving-service scheduling/tracking, a separate parcel/last-mile service, or both?
 
 ## 12. Milestones
 

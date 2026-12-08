@@ -64,6 +64,7 @@ Migrations: `services/backend/src/main/resources/db/migration/`
 
 - Confirm placeholder `max_kg` values in `vehicle_types`.
 - PRD section 11 open questions (fairness formula, accept window, fewer than 3 vendors, offer expiry, refunds, commission) and the launch city.
+- Before planning later phases, identify the legacy data source, define the two-photo AI estimate and photo-retention policy, and clarify the delivery/last-mile scope.
 - GitHub Projects board not created yet.
 - Design-phase dates in `dev-log.md` are approximate; check with `git log --date=short`.
 - Vendor allocation, booking and payment follow in later sprints.

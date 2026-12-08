@@ -13,6 +13,7 @@ The project focuses on solving structural problems in relocation workflows—unf
 ## Table of Contents
 
 - [Overview](#overview)
+- [Project vision](docs/PROJECT_VISION.md)
 - [Run locally](#run-locally)
 - [The Problem](#the-problem)
 - [Our Approach](#our-approach)
@@ -162,7 +163,7 @@ The platform begins with a modular architecture, keeping domains separated witho
 Backend controllers depend on focused service interfaces, while repositories and module services are injected at the composition boundary. The frontend separates API transport, feature services, session storage and DOM-facing modules so each flow can evolve without accumulating unrelated behavior.
 
 ### AI-Assisted, Not AI-Dependent
-Machine learning can improve predictions and recommendations, but safety-critical operations should retain reliable rule-based fallbacks.
+Machine learning can improve predictions and recommendations, but safety-critical operations should retain reliable rule-based fallbacks. For a future photo-assisted move estimate, AI should propose an inventory and volume from customer-captured images; the customer reviews or corrects it before the existing capacity rules recommend a vehicle.
 
 ---
 
@@ -457,7 +458,7 @@ This creates opportunities for:
 
 ### Phase 3 — Intelligence & Automation
 
-- [ ] AI-based volume estimation
+- [ ] Camera-assisted inventory and volume estimation (prototype with two customer-captured photos, confidence indication, and customer review)
 - [ ] Fraud and anomaly detection
 - [ ] Route optimization
 - [ ] Damage claims workflows
@@ -468,6 +469,8 @@ This creates opportunities for:
 ### Phase 4 — Scale & Platformization
 
 - [ ] Multi-city expansion
+- [ ] Import and migrate existing app data after discovering and mapping its source schema
+- [ ] Delivery and last-mile workflows (scope to be decided)
 - [ ] Independent service scaling
 - [ ] Partner integrations
 - [ ] B2B relocation workflows
@@ -504,11 +507,10 @@ The architecture, proposed capabilities, and roadmap describe the intended direc
 | City discovery | Implemented API and UI |
 | Vehicle matching | Implemented API and UI |
 | Customer/vendor registration | Implemented API and UI |
-| Relocation lead engine | Database schema exists; workflow API not implemented |
-| Fair allocation engine | Planned / evolving |
-| Booking safety | Planned / evolving |
-| Idempotency | Planned / evolving |
-| Vehicle matching | Planned / evolving |
+| Customer move requests | Implemented: authenticated create, persistence and request history |
+| Lead idempotency | Implemented for customer move requests |
+| Fair vendor allocation | Not implemented |
+| Booking and payment | Not implemented |
 | Marketplace | Future scope |
 | AI/ML capabilities | Future scope |
 
@@ -529,6 +531,9 @@ Potential future domains include:
 - Insurance and damage protection
 - Packing material delivery
 - Last-mile logistics
+- AI-assisted photo intake: start with two customer photos, suggest items/volume and a suitable vehicle, and let the customer edit the result before saving. Accuracy, confidence thresholds and photo-retention rules need validation.
+- Legacy application data import: identify the source system first, then map, deduplicate, validate and dry-run imports before any production cutover.
+- Delivery workflow: clarify whether this means move-service scheduling/tracking, parcel delivery, or both before defining APIs and statuses.
 - Corporate relocation
 - Vendor management and fleet tools
 - Partner APIs and white-label integrations
